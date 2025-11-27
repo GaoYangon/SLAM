@@ -1,0 +1,42 @@
+<!-- filters.launch -->
+<launch>
+    <!-- 1. 体素滤波节点 (VoxelGrid Filter) -->
+    <!-- 作用：降低点云密度，减少计算量，使地图更规整 -->
+    <node pkg="nodelet" type="nodelet" name="voxel_grid_filter" args="standalone pcl/VoxelGrid" output="screen">
+        <!-- 输入的原始点云话题 -->
+        <remap from="~input" to="/unilidar/cloud" />
+        <!-- 输出的降采样后的话题 -->
+        <remap from="~output" to="/unilidar/cloud_filtered" />
+
+        <!-- 参数：体素大小(米)。值越大，降采样越狠，点云越稀疏。可以从0.1开始尝试。-->
+        <param name="leaf_size" value="0.05" />
+
+
+        <!-- 【【【【 关键修复 】】】】 -->
+        <!-- 强制为输出的点云设置正确的 frame_id -->
+        <param name="frame_id" value="unilidar_lidar" />
+
+
+    </node>
+
+    <!--
+    可选的第二级滤波：统计滤波 (StatisticalOutlierRemoval)
+    作用：去除稀疏的离群噪点。如果体素滤波后效果依然不佳，可以启用这个。
+    注意：要启用它，需要修改上面的voxel_grid_filter的输出，和下面的输入，形成一个链条。
+    现在我们先只用体素滤波。
+    -->
+    <!-- 
+    <node pkg="nodelet" type="nodelet" name="statistical_outlier_removal" args="standalone pcl/StatisticalOutlierRemoval" output="screen">
+        <remap from="~input" to="/unilidar/cloud_voxelized" />
+        <remap from="~output" to="/unilidar/cloud_filtered" />
+        <rosparam>
+            mean_k: 20
+            stddev_mul_thresh: 1.0
+        </rosparam>
+    </node>
+    -->
+
+
+
+
+</launch>

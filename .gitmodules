@@ -1,0 +1,11 @@
+[submodule "src/FAST_LIO"]
+    path = src/FAST_LIO
+    url = https://github.com/hku-mars/FAST_LIO.git
+[submodule "src/livox_ros_driver"]
+    path = src/livox_ros_driver
+    url = https://github.com/Livox-SDK/livox_ros_driver.git
+
+    
+[submodule "src/Fast-Planner"]
+	path = src/Fast-Planner
+	url = https://github.com/HKUST-Aerial-Robotics/Fast-Planner.git

@@ -1,0 +1,9 @@
+Header header
+int32 fl_encoder
+int32 fr_encoder
+int32 rl_encoder
+int32 rr_encoder
+float32 fl_velocity
+float32 fr_velocity
+float32 rl_velocity
+float32 rr_velocity

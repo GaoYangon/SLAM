@@ -1,0 +1,53 @@
+# =========================================================================
+# ============ 完整的 Fast-Planner 参数文件 for 地面机器人 ============
+# =========================================================================
+
+# -------------------- 1. 规划器类型与FSM --------------------
+planner_node:
+  planner: 1  # 1: Kino-A*
+
+fsm:
+  flight_type: 1  # 1: 使用Rviz的'2D Nav Goal'设置目标
+  thresh_replan: 1.5
+  thresh_no_replan: 2.0
+
+# -------------------- 2. SDF地图构建参数 (非常重要!) --------------------
+sdf_map:
+  resolution: 0.2              # 地图分辨率 (m)，稍大以降低CPU负载
+  map_size_x: 40.0             # 地图X轴尺寸
+  map_size_y: 20.0             # 地图Y轴尺寸
+  map_size_z: 2.0              # 【关键】Z轴高度减小，专注于地面
+  local_update_range_x: 5.0    # 局部地图更新范围
+  local_update_range_y: 5.0
+  local_update_range_z: 2.0
+  
+  obstacles_inflation: 0.25    # 【关键】障碍物膨胀半径 (m)，应略大于车体半径
+  ground_height: 0.0           # 【关键】将地面高度设置为0
+  esdf_slice_height: 0.5       # 【关键】设置规划所用的地图切片高度
+  
+  use_depth_filter: false      # 使用激光雷达，禁用深度相机滤波器
+  pose_type: 2                 # 2 for T_w_b, body frame odom
+  frame_id: "map"              # 全局坐标系名称
+
+# -------------------- 3. 规划器管理参数 --------------------
+manager:
+  # 最大速度和加速度将在launch文件中通过<param>覆盖，这里的值是备用
+  max_vel: 1.0
+  max_acc: 0.5
+  max_jerk: 2.0
+  clearance_threshold: 0.2     # 机器人离障碍物的最小安全距离
+  use_kinodynamic_path: true
+  use_optimization: true
+
+# -------------------- 4. 路径搜索参数 (Kino-A*) --------------------
+search:
+  margin: 0.25                 # 安全边际，最好和膨胀半径一致
+  allocate_num: 200000         # 【关键】预分配内存，防止崩溃
+  # 其他搜索参数可以使用内部默认值
+
+# -------------------- 5. B-样条轨迹优化参数 --------------------
+bspline:
+  # limit_vel 和 limit_acc 将在launch文件中通过<param>覆盖
+  limit_vel: 1.0
+  limit_acc: 0.5
+  limit_ratio: 1.1

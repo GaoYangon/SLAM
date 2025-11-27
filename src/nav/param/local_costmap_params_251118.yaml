@@ -1,0 +1,39 @@
+local_costmap:
+  global_frame: odom        # 局部规划必须基于 odom
+  robot_base_frame: base_link
+  
+  # 局部地图需要反应快，建议 5Hz
+  update_frequency: 5.0
+  publish_frequency: 2.0
+  
+  # 解决 TF 延迟
+  transform_tolerance: 1.0
+  
+  static_map: false
+  rolling_window: true      # 必须为 true，地图随车移动
+  
+  # 地图尺寸：3x3米对室内导航足够，太大浪费香橙派内存
+  width: 3.0
+  height: 3.0
+  resolution: 0.05
+
+  # 必须加载 obstacle_layer 才能实时避障
+  # 注意：这里用 ObstacleLayer 而不是 VoxelLayer (这是2D雷达专用，省资源)
+  plugins:
+    - {name: obstacle_layer,  type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+    - {name: sonar_layer,     type: "range_sensor_layer::RangeSensorLayer"} # 超声波层
+
+  # 超声波层配置
+  sonar_layer:
+    # 填入所有4个话题
+    topics: ["/sonar/front", "/sonar/back", "/sonar/left", "/sonar/right"]
+    no_readings_timeout: 2.0
+    clear_threshold: 0.1
+    mark_threshold: 0.85
+    clear_on_max_reading: true # 关键：当超声波前方空旷时清除障碍
+    inflation_radius: 0.05     # 超声波障碍物的膨胀半径可以设小点
+
+  inflation_layer:
+      cost_scaling_factor: 10.0  # 越大，代价值衰减越快（机器人敢靠得越近）
+      inflation_radius: 0.15 # 膨胀半径，建议比机器人半径大一点

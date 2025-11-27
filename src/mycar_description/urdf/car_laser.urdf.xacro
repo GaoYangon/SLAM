@@ -1,0 +1,67 @@
+<robot name="mycar" xmlns:xacro="http://wiki.ros.org/xacro">
+
+    <xacro:property name="support_radius" value="0.01" />
+    <xacro:property name="support_length" value="0.15" />
+
+    <xacro:property name="laser_radius" value="0.03" />
+    <xacro:property name="laser_length" value="0.05" />
+
+    <xacro:property name="joint_support_x" value="0" />
+    <xacro:property name="joint_support_y" value="0" />
+    <xacro:property name="joint_support_z" value="${base_length / 2 + support_length / 2}" />
+
+    <xacro:property name="joint_laser_x" value="0" />
+    <xacro:property name="joint_laser_y" value="0" />
+    <xacro:property name="joint_laser_z" value="${support_length / 2 + laser_length / 2}" />
+
+    <link name="support">
+        <visual>
+            <geometry>
+                <cylinder radius="${support_radius}" length="${support_length}" />
+            </geometry>
+            <material name="yellow">
+                <color rgba="0.8 0.5 0.0 0.5" />
+            </material>
+        </visual>
+
+    </link>
+
+    <joint name="support2base" type="fixed">
+        <parent link="base_link" />
+        <child link="support"/>
+        <origin xyz="${joint_support_x} ${joint_support_y} ${joint_support_z}" rpy="0 0 0" />
+    </joint>
+    <link name="unilidar_imu">
+        <visual>
+            <geometry>
+                <cylinder radius="${laser_radius}" length="${laser_length}" />
+            </geometry>
+            <material name="black">
+                <color rgba="0 0 0 0.5" />
+            </material>
+        </visual>
+
+    </link>
+
+    <joint name="unilidar_imu2support" type="fixed">
+        <parent link="support" />
+        <child link="unilidar_imu"/>
+        <origin xyz="${joint_laser_x} ${joint_laser_y} ${joint_laser_z}" rpy="0 0 0" />
+    </joint>
+
+        <!-- ========================================================== -->
+    <!-- 【【【第二处修正：添加以下缺失的代码块】】】 -->
+
+    <!-- 1. 为雷达创建一个link。它不需要visual模型，因为只是一个坐标系的点 -->
+    <link name="unilidar_lidar" />
+
+    <!-- 2. 添加一个从IMU到雷达的固定joint -->
+    <!-- 这个joint定义了雷达和IMU之间的出厂标定关系 -->
+    <joint name="unilidar_imu2imu" type="fixed">
+        <parent link="unilidar_imu" />
+        <child link="unilidar_lidar" />
+        <!-- 【重要】这里的xyz值必须和FAST-LIO的yaml配置文件中的值完全一样 -->
+        <origin xyz="0.007698 0.014655 -0.00667" rpy="0 0 0" />
+    </joint>
+    <!-- ========================================================== -->
+</robot>

@@ -1,0 +1,8 @@
+<launch>
+    
+    <include file="$(find mecanum_driver)/launch/mecanum_driver.launch"/>
+    <include file="$(find lslidar_driver)/launch/lslidar_serial.launch"/>
+    <!-- 机器人模型加载文件 -->
+    <include file="$(find mycar_description)/launch/car_stm32.launch" />
+
+</launch>

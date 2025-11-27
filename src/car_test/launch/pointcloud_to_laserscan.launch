@@ -1,0 +1,30 @@
+<!-- pointcloud_to_laserscan.launch -->
+<launch>
+    <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan">
+        <!-- 【【【关键1】】】输入必须是【原始】的、实时的点云 -->
+        <remap from="cloud_in" to="/unilidar/cloud" />
+        
+        <!-- 输出一个2D LaserScan话题，我们就叫它 /scan -->
+        <remap from="scan" to="/scan"/> 
+        
+        <!-- 参数配置 -->
+        <!-- 【【【关键2】】】目标坐标系必须是雷达自身的坐标系 -->
+        <param name="target_frame" value="unilidar_lidar" /> 
+        <param name="transform_tolerance" value="0.5"/>
+        
+        <!-- 【【【关键3】】】高度过滤，这是“降维”的核心 -->
+        <!-- 只保留雷达自身坐标系下，高度在0.05米到0.8米之间的点 -->
+        <!-- 这会有效地过滤掉地面和天花板 -->
+        <param name="min_height" value="0.05"/>
+        <param name="max_height" value="0.8"/>
+
+        <!-- 其他参数 -->
+        <param name="angle_min" value="-3.1415" /> <!-- -180 degrees -->
+        <param name="angle_max" value="3.1415" />  <!-- +180 degrees -->
+        <param name="angle_increment" value="0.0087" />  <!-- 约0.5度分辨率 -->
+        <param name="scan_time" value="0.1"/>
+        <param name="range_min" value="0.2"/>
+        <param name="range_max" value="20.0"/>
+        <param name="use_inf" value="true"/>
+    </node>
+</launch>

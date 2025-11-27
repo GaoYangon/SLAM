@@ -1,0 +1,47 @@
+# 创建 .gitignore 文件
+cat > ~/catkin_ws/.gitignore << 'EOF'
+# ROS 编译文件
+build/
+devel/
+install/
+devel_isolated/
+install_isolated/
+.vscode/
+.catkin_tools/
+*.o
+*.a
+*.so
+*.la
+
+# CMake 文件
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# 日志文件
+*.log
+logs/
+
+# 备份文件
+*~
+*.bak
+*.swp
+
+# 大文件警告
+!*.pdf
+!*.zip
+!*.tar.gz
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE 文件
+.vscode/
+.idea/
+*.project
+*.pyc
+__pycache__/
+EOF

@@ -1,0 +1,29 @@
+# global_costmap_params.yaml (最终降维打击版)
+
+global_costmap:
+  global_frame: map
+  robot_base_frame: base_link
+  
+  update_frequency: 1.0
+  publish_frequency: 0.5
+  transform_tolerance: 1.0
+
+  # 【【【核心】】】让全局地图自己动态建图
+  static_map: false
+  rolling_window: true
+
+  # 为滚动窗口指定大小
+  width: 30.0
+  height: 30.0
+  # resolution: 0.05 # 分辨率会从 costmap_common_params.yaml 继承
+
+  # 【【【核心】】】
+  # 移除 static_layer，让 obstacle_layer 负责建图
+  # 并且确保使用的是轻量级的 ObstacleLayer
+  plugins:
+    - {name: obstacle_layer,  type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+  # obstacle_layer 和 inflation_layer 的参数
+  # 会自动从 costmap_common_params.yaml 继承
+  # 我们已经在那里把数据源设置成了 /scan

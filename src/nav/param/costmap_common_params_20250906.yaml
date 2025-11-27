@@ -1,0 +1,31 @@
+# ============================================================================ #
+#        costmap_common_params.yaml (最终的、高效的2D降维打击版)               #
+# ============================================================================ #
+
+# 机器人的几何轮廓 (这个保持不变)
+footprint: [[0.134, 0.134], [0.134, -0.134], [-0.134, -0.134], [-0.134, 0.134]]
+
+# 【【【核心修改】】】
+# 我们不再使用计算量巨大的 VoxelLayer，而是换回轻量级的 ObstacleLayer
+# ObstacleLayer 的参数直接在这里定义，而不是嵌套
+obstacle_range: 5.0      # 5米内的障碍物会被标记
+raytrace_range: 6.0      # 6米内的空间会被光线追踪清除
+
+# 【【【核心修改】】】
+# 定义传感器数据源，明确告诉 ObstacleLayer 去监听一个 LaserScan 类型的传感器
+observation_sources: laser_scan_sensor
+
+# 为我们定义的 "laser_scan_sensor" 提供详细配置
+laser_scan_sensor: {
+  sensor_frame: unilidar_laserscan,  # LaserScan 消息头里报告的 frame_id
+  data_type: /unilidar/laserscan,          # 数据类型是 LaserScan
+  topic: /scan,                  # 订阅由 pointcloud_to_laserscan 节点生成的 /scan 话题
+  marking: true,                 # 使用这个传感器的数据来添加障碍物 (标记)
+  clearing: true                 # 使用这个传感器的数据来移除障碍物 (清除)
+}
+
+# 膨胀层 (inflation_layer) 的配置 (这个基本保持不变)
+inflation_layer:
+  enabled: true
+  cost_scaling_factor: 10.0
+  inflation_radius: 0.3 # 安全缓冲区的半径

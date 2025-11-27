@@ -1,0 +1,78 @@
+<launch>
+    <!-- =================================================================== -->
+    <!-- ==================== 1. 启动底层与传感器 ========================== -->
+    <!-- =================================================================== -->
+    
+    <node pkg="rosserial_python" type="serial_node.py" name="serial_node" output="screen">
+        <param name="port" value="/dev/ttyUSB0"/>
+        <param name="baud" value="115200"/>
+    </node>
+    
+    <include file="$(find mycar_description)/launch/car.launch" />
+    <include file="$(find unitree_lidar_ros)/launch/run_without_rviz.launch"/>
+
+    <!-- ==================== 4. 启动 Point-LIO SLAM 节点 ==================== -->
+    <node pkg="point_lio_unilidar" type="pointlio_mapping_STM32" name="laserMapping_STM32" output="screen">
+		<rosparam command="load" file="$(find point_lio_unilidar)/config/unilidar_l2_STM32.yaml" />
+		
+    <param name="odom_frame" value="odom" /> <!-- 让 odomAftMapped 的 child_frame_id 变成 odom -->
+    <param name="map_frame" value="map" /> <!-- 让 odomAftMapped 的 header.frame_id 变成 map -->
+		<!-- change to 1 to use IMU as input of Point-LIO-->
+		<param name="use_imu_as_input" type="bool" value="0"/>
+		
+		<param name="prop_at_freq_of_imu" type="bool" value="1"/>
+		<param name="check_satu" type="bool" value="1"/>
+		<param name="init_map_size" type="int" value="10"/>
+		<param name="point_filter_num" type="int" value="1"/> 
+
+		<param name="space_down_sample" type="bool" value="1" />
+		<param name="filter_size_surf" type="double" value="0.1" /> 
+		<param name="filter_size_map" type="double" value="0.1" /> 
+		<param name="cube_side_length" type="double" value="1000" /> 
+		<param name="runtime_pos_log_enable" type="bool" value="0" /> 
+	</node>
+
+<!-- ==================== 3. 启动Fast-Planner导航系统 ================== -->
+<arg name="odom_topic" value="/pointlio/odom" />
+<arg name="cloud_topic" value="/pointlio/cloud_registered_body" />
+<arg name="max_vel" value="1.0" />
+<arg name="max_acc" value="0.5" />
+
+<!-- Fast-Planner核心节点 -->
+<node pkg="plan_manage" name="fast_planner_node" type="fast_planner_node" output="screen">
+    <remap from="/odom_world" to="$(arg odom_topic)"/>
+    <remap from="/sdf_map/odom" to="$(arg odom_topic)"/>
+    <remap from="/sdf_map/cloud" to="$(arg cloud_topic)"/>
+    
+    <!-- 【【【关键】】】 加载我们刚刚创建的完整参数文件 -->
+    <rosparam command="load" file="$(find car_test)/params/fast_planner_params.yaml" />
+    
+    <!-- 用arg参数覆盖YAML文件中的速度和加速度，方便在launch文件中直接修改 -->
+    <param name="manager/max_vel" value="$(arg max_vel)" />
+    <param name="manager/max_acc" value="$(arg max_acc)" />
+    <param name="bspline/limit_vel" value="$(arg max_vel)" />
+    <param name="bspline/limit_acc" value="$(arg max_acc)" />
+</node>
+
+    <!-- 轨迹服务器 -->
+    <node pkg="plan_manage" name="traj_server" type="traj_server" output="screen">
+        <remap from="/position_cmd" to="/planning/pos_cmd"/>
+        <remap from="/odom_world" to="$(arg odom_topic)"/>
+    </node>
+    
+    <!-- Rviz目标点生成器 -->
+    <node pkg="waypoint_generator" name="waypoint_generator" type="waypoint_generator" output="screen">
+        <remap from="~odom" to="$(arg odom_topic)"/>        
+        <remap from="~goal" to="/move_base_simple/goal"/>
+        <remap from="~traj_start_trigger" to="/traj_start_trigger" />
+    </node>
+    
+    <!-- 地面车辆控制器 -->
+    <node pkg="car_test" type="planner_to_cmdvel.py" name="planner_controller" output="screen"/>
+
+    <!-- =================================================================== -->
+    <!-- ==================== 4. 可视化 ==================================== -->
+    <!-- =================================================================== -->
+    <!-- <node pkg="rviz" type="rviz" name="rviz" args="-d $(find car_test)/rviz/full_nav.rviz" /> -->
+
+</launch>

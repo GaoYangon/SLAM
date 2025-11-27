@@ -1,0 +1,82 @@
+<launch>
+
+    <!-- ==================== 1. 启动底层与通信 ==================== -->
+    <!-- 启动与 STM32 的通信 (纯粹的执行器) -->
+    <node pkg="rosserial_python" type="serial_node.py" name="serial_node" output="screen">
+        <param name="port" value="/dev/ttyUSB0"/>
+        <param name="baud" value="115200"/>
+        <param name="buffer_size" value="1024"/>
+    </node>
+
+
+    <!-- Gemini Pro 深度相机 -->
+    <!-- <include file="$(find astra_camera)/launch/gemini.launch"/> -->
+
+    <!-- 加载机器人 URDF 模型并启动 robot_state_publisher -->
+    <!-- 它发布 base_link -> wheels 等关节变换 -->
+    <include file="$(find mycar_description)/launch/car.launch" />
+
+    <!-- ==================== 2. 启动传感器 ==================== -->
+    <!-- 启动宇树 L2 雷达驱动，它会发布 /unilidar/cloud 和 /unilidar/imu -->
+    <include file="$(find unitree_lidar_ros)/launch/run_without_rviz.launch"/>
+
+    <!-- ==================== 3. 【核心】连接 TF 树 ==================== -->
+
+    <!--
+        第一个发布：定义 IMU 组件相对于机器人本体的安装位置。
+        【请用尺子精确测量】x y z yaw pitch roll parent_frame child_frame
+        示例值：IMU安装在 base_link 中心前方 10cm，上方 15cm 处。
+    -->
+    <!-- <node pkg="tf2_ros" type="static_transform_publisher" name="base_to_imu_broadcaster" 
+          args="0.1 0 0.15 0 0 0 base_link unilidar_imu" /> -->
+
+    <!--
+        第二个发布：定义 Lidar 相对于 IMU 的位置。
+        这个值【必须】和 point_lio 的 yaml 文件中的 extrinsic_T/R 完全一样！
+        extrinsic_T: [ 0.007698, 0.014655, -0.00667]
+        extrinsic_R: [ 1, 0, 0, 0, 1, 0, 0, 0, 1 ] (旋转为0)
+    -->
+    <!-- <node pkg="tf2_ros" type="static_transform_publisher" name="imu_to_lidar_broadcaster" 
+          args="0.007698 0.014655 -0.00667 0 0 0 unilidar_imu unilidar_lidar" /> -->
+
+
+
+
+    <!-- ==================== 4. 启动 FAST-LIO SLAM 节点 ==================== -->
+    <include file="$(find fast_lio)/launch/mapping_unitree_l2.launch" />
+
+    <!-- ==================== 4. 启动 Point-LIO SLAM 节点 ====================-->
+    <!-- <node pkg="point_lio_unilidar" type="pointlio_mapping_STM32" name="laserMapping_STM32" output="screen">
+		<rosparam command="load" file="$(find point_lio_unilidar)/config/unilidar_l2_STM32.yaml" />
+		
+    <param name="odom_frame" value="base_link" /> 
+    <param name="map_frame" value="map" /> 
+		<param name="use_imu_as_input" type="bool" value="1"/>
+		
+		<param name="prop_at_freq_of_imu" type="bool" value="1"/>
+		<param name="check_satu" type="bool" value="1"/>
+		<param name="init_map_size" type="int" value="10"/>
+		<param name="point_filter_num" type="int" value="10"/> 
+
+		<param name="space_down_sample" type="bool" value="1" />
+		<param name="filter_size_surf" type="double" value="0.7" /> 
+		<param name="filter_size_map" type="double" value="1.2" /> 
+		<param name="cube_side_length" type="double" value="1000" /> 
+		<param name="runtime_pos_log_enable" type="bool" value="0" /> 
+
+	</node>  -->
+
+
+  <!-- ==================== 3. 地图转换器 (核心桥梁) ==================== -->
+    <!-- 启动 octomap_server，将 3D 点云实时转换为 2D 栅格地图 -->
+    <!-- <include file="$(find car_test)/launch/octomap_server_2025722.launch" /> -->
+
+  <!-- ==================== 4. 导航核心 ==================== -->
+    <!-- 启动 move_base，它现在可以订阅由 octomap_server 发布的 /map 话题了 -->
+    <!-- <include file="$(find nav)/launch/move_base.launch"/> -->
+
+    
+    <!-- ==================== 5. 可视化 ==================== -->
+    <!-- <node pkg="rviz" type="rviz" name="rviz" args="-d $(find point_lio_unilidar)/rviz_cfg/loam_livox.rviz" /> -->
+
+</launch>

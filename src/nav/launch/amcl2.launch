@@ -1,0 +1,68 @@
+<launch>
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <!-- ================== 1. 里程计模型 ================== -->
+    <!-- 关键：全向移动模型 -->
+    <param name="odom_model_type" value="omni"/>
+    
+    <!-- ================== 2. 噪声参数 (防打滑核心) ================== -->
+    <!-- 建议整体调大。麦轮物理特性决定了它比普通轮子更容易打滑 -->
+    <!-- 如果参数太小(0.1)，AMCL会过度信任里程计，导致地图匹配失败 -->
+    
+    <!-- 旋转运动产生的旋转噪声 -->
+    <param name="odom_alpha1" value="0.7"/>
+    <!-- 平移运动产生的旋转噪声 (麦轮平移时很容易因为地面摩擦力不均而转头) -->
+    <param name="odom_alpha2" value="0.7"/> <!-- 原0.1太自信了，建议0.3 -->
+    <!-- 平移运动产生的平移噪声 -->
+    <param name="odom_alpha3" value="0.5"/>
+    <!-- 旋转运动产生的平移噪声 -->
+    <param name="odom_alpha4" value="0.5"/> <!-- 原0.1，建议0.2 -->
+    <!-- 全向移动(横移)产生的平移噪声 (麦轮核心参数) -->
+    <param name="odom_alpha5" value="0.5"/> 
+
+    <!-- ================== 3. 性能与粒子 ================== -->
+    <param name="min_particles" value="500"/> <!-- 建议最低500，太少容易丢失 -->
+    <param name="max_particles" value="3000"/>
+    
+    <!-- 这里的 0.08 对香橙派很友好 -->
+    <param name="kld_err" value="0.08"/>
+    <param name="kld_z" value="0.99"/>
+
+    <!-- 减少重采样频率，节省香橙派 CPU -->
+    <param name="resample_interval" value="2"/> <!-- 每2次滤波重采样一次 -->
+
+    <!-- ================== 4. 变换容忍度 ================== -->
+    <!-- 必须与 move_base 保持一致，解决 Extrapolation Error -->
+    <param name="transform_tolerance" value="0.5" />
+    <param name="gui_publish_rate" value="10.0"/>
+
+    <!-- ================== 5. 激光模型 ================== -->
+    <param name="laser_model_type" value="likelihood_field"/>
+    <param name="laser_likelihood_max_dist" value="2.0"/> <!-- 2.0通常够用，3.0计算量稍大 -->
+    <param name="laser_z_hit" value="0.9"/> <!-- 稍微降低一点命中权重 -->
+    <param name="laser_z_short" value="0.05"/>
+    <param name="laser_z_max" value="0.05"/>
+    <param name="laser_z_rand" value="0.1"/> <!-- 稍微增加随机噪声容忍度 -->
+    <param name="laser_sigma_hit" value="0.2"/>
+    <param name="laser_lambda_short" value="0.1"/>
+
+    <!-- ================== 6. 更新频率 ================== -->
+    <!-- 移动多少才更新一次定位。设太大定位延迟，设太小费CPU -->
+    <param name="update_min_d" value="0.20"/> <!-- 建议0.2m -->
+    <param name="update_min_a" value="0.20"/> <!-- 建议0.2弧度 -->
+
+    <!-- ================== 7. 自动恢复 (救命参数) ================== -->
+    <!-- 当定位丢失时，允许 AMCL 随机撒点尝试恢复。如果不设这两个，迷路了就真迷路了 -->
+    <param name="recovery_alpha_slow" value="0.001"/>
+    <param name="recovery_alpha_fast" value="0.1"/>
+
+    <!-- ================== 8. 坐标系 ================== -->
+    <param name="odom_frame_id" value="odom"/>
+    <param name="base_frame_id" value="base_footprint"/>
+    <param name="global_frame_id" value="map"/>
+    
+    <!-- 初始位置 (可选，如果不设默认为0) -->
+    <param name="initial_pose_x" value="0.0"/>
+    <param name="initial_pose_y" value="0.0"/>
+    <param name="initial_pose_a" value="0.0"/>
+  </node>
+</launch>

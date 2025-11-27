@@ -1,0 +1,66 @@
+# N10激光雷达
+global_costmap:
+  global_frame: map #地图坐标系
+  robot_base_frame: base_link #机器人坐标系
+  # 以此实现坐标变换
+
+  update_frequency: 1.0 #代价地图更新频率
+  publish_frequency: 1.0 #代价地图的发布频率
+  transform_tolerance: 0.5 #等待坐标变换发布信息的超时时间
+
+  static_map: true # 是否使用一个地图或者地图服务器来初始化全局代价地图，如果不使用静态地图，这个参数为false.
+
+# # 宇树L2激光雷达
+# global_costmap_params.yaml
+# global_costmap:
+#   global_frame: map
+#   robot_base_frame: base_link 
+#   update_frequency: 1.0
+#   publish_frequency: 0.5
+
+#   # 【【【关键修正】】】
+#   # 使用一个静态地图层，它的数据来源是 /map 话题
+#   static_map: true
+#   transform_tolerance: 1.0
+#   rolling_window: false          # 全局地图也应该是滚动的 
+#   # 全局代价地图也包含我们定义的障碍物层和膨胀层
+#   plugins:
+#     - {name: static_layer,    type: "costmap_2d::StaticLayer"}
+#     - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+
+ 
+# # global_costmap_params.yaml (修正版)
+# global_costmap:
+#   global_frame: map
+#   robot_base_frame: base_link
+#   update_frequency: 1.0
+#   publish_frequency: 0.5
+#   transform_tolerance: 1.0 # SLAM系统可能有轻微延迟，给TF一些容忍度
+
+#   # 【【【核心修改】】】
+#   # 全局地图现在是静态的，数据源是 octomap_server 发布的 /map 话题
+#   static_map: true 
+#   rolling_window: false
+
+#   # 插件顺序：静态层 -> 实时障碍物层 -> 膨胀层
+#   plugins:
+#     - {name: static_layer,    type: "costmap_2d::StaticLayer"}
+#     - {name: obstacle_layer,  type: "costmap_2d::VoxelLayer"}
+#     - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+#   # 为每个插件提供参数
+#   static_layer:
+#     enabled: true
+#     map_topic: /map # 订阅 octomap_server 发布的地图
+
+#   obstacle_layer:
+#     enabled: true
+#     # 其他参数 (observation_sources, z_voxels 等)
+#     # 会自动从 costmap_common_params.yaml 继承，无需重复定义
+
+#   inflation_layer:
+#     enabled: true
+#     inflation_radius: 0.3 # 膨胀半径，根据你的小车尺寸调整
+
+

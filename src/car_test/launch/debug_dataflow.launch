@@ -1,0 +1,47 @@
+<launch>
+    <!-- ==================== 1. 基础TF与传感器 ==================== -->
+    <include file="$(find mycar_description)/launch/car.launch" />
+    <include file="$(find unitree_lidar_ros)/launch/run_without_rviz.launch"/>
+
+    <!-- ==================== 4. 启动 Point-LIO SLAM 节点 ==================== -->
+    <node pkg="point_lio_unilidar" type="pointlio_mapping_STM32" name="laserMapping_STM32" output="screen">
+		<rosparam command="load" file="$(find point_lio_unilidar)/config/unilidar_l2_STM32.yaml" />
+		
+    <param name="odom_frame" value="odom" /> <!-- 让 odomAftMapped 的 child_frame_id 变成 odom -->
+    <param name="map_frame" value="map" /> <!-- 让 odomAftMapped 的 header.frame_id 变成 map -->
+		<!-- change to 1 to use IMU as input of Point-LIO-->
+		<param name="use_imu_as_input" type="bool" value="0"/>
+		
+		<param name="prop_at_freq_of_imu" type="bool" value="1"/>
+		<param name="check_satu" type="bool" value="1"/>
+		<param name="init_map_size" type="int" value="10"/>
+		<param name="point_filter_num" type="int" value="1"/> 
+
+		<param name="space_down_sample" type="bool" value="1" />
+		<param name="filter_size_surf" type="double" value="0.1" /> 
+		<param name="filter_size_map" type="double" value="0.1" /> 
+		<param name="cube_side_length" type="double" value="1000" /> 
+		<param name="runtime_pos_log_enable" type="bool" value="0" />
+
+        <!-- 每 6 个点保留 1 个点。这个值能极大地减少初始点数 -->
+        <param name="point_filter_num" type="int" value="6"/> 
+        
+        <!-- 降采样体素大小。0.4米意味着在一个40cm的立方体里只保留一个点 -->
+        <param name="filter_size_surf" type="double" value="0.4" /> 
+        
+        <!-- 地图降采样大小。地图可以更稀疏一些，以加快匹配 -->
+        <param name="filter_size_map" type="double" value="0.8" />  
+	</node>
+
+    <!-- ==================== 3. 只启动Fast-Planner核心节点 ================= -->
+    <node pkg="plan_manage" name="fast_planner_node" type="fast_planner_node" output="screen">
+        <!-- (A) 数据流重映射 -->
+        <remap from="/odom_world" to="/pointlio/odom"/>
+        <remap from="/sdf_map/odom" to="/pointlio/odom"/>
+        <remap from="/sdf_map/cloud" to="/pointlio/cloud_registered_body"/>
+        
+        <!-- (B) 加载我们之前创建的完整参数文件 -->
+        <rosparam command="load" file="$(find car_test)/params/fast_planner_params.yaml" />
+    </node>
+
+</launch>

@@ -1,0 +1,15 @@
+<launch>
+  <node name="mecanum_driver_node" pkg="mecanum_driver" type="mecanum_driver_node" output="screen">
+    <!-- 串口参数 -->
+    <param name="serial_port" value="/dev/ttyUSB0"/>
+    <param name="baud_rate" value="115200"/>
+    <param name="modbus_slave_addr" value="1"/>
+    <param name="modbus_start_addr" value="0"/>
+
+    <!-- 机器人物理参数（根据实际底盘修改！） -->
+    <param name="wheel_radius" value="0.0375"/>    <!-- 轮子半径（米） -->
+    <param name="wheel_base" value="0.09518"/>     <!-- 左右轮距（米） -->
+    <param name="wheel_track" value="0.0872"/>     <!-- 前后轮距（米） -->
+    <param name="ticks_per_rev" value="1456"/>     <!-- 编码器每圈脉冲数 -->
+  </node>
+</launch>

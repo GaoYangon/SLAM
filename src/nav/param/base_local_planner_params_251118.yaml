@@ -1,0 +1,61 @@
+DWAPlannerROS:
+# ================= 机器人运动参数 (麦轮核心) =================
+  # 开启全向移动模式
+  holonomic_robot: true 
+
+  # 速度限制
+  max_vel_x: 0.3
+  min_vel_x: -0.3       # 允许倒车
+
+  max_vel_y: 0.3        # 【关键】Y轴横移速度
+  min_vel_y: -0.3
+
+  max_vel_trans: 0.4    # 综合最大速度
+  min_vel_trans: 0.1    # 最小速度 (防止电机低速异响)
+
+  max_vel_theta: 1.0    # 最大旋转速度 (rad/s)
+  min_vel_theta: 0.2    # 最小旋转速度
+
+  # 加速度限制 (设大一点，否则麦轮横移会觉得"肉")
+  acc_lim_x: 1.5
+  acc_lim_y: 1.5        # 【关键】Y轴加速度必须 > 0
+  acc_lim_theta: 2.5
+
+# ================= 目标到达容差 =================
+  xy_goal_tolerance: 0.15   # 15cm，太小了很难停准，太大了停车不准
+  yaw_goal_tolerance: 0.15  # 约 8度
+  latch_xy_goal_tolerance: false # 麦轮可以边走边转，通常设为 false
+
+# ================= 前向模拟参数 (轨迹预测) =================
+  # 模拟时间：香橙派建议 1.5 ~ 2.0，太大会导致计算超时
+  sim_time: 1.5
+  
+  # 速度采样数
+  vx_samples: 6
+  vy_samples: 6         # 【关键】Y轴采样数必须 > 1，否则不会横移
+  vth_samples: 20
+  
+  # 控制频率
+  controller_frequency: 5.0 # 与 local_costmap 保持一致
+
+# ================= 轨迹评分权重 (决定怎么走) =================
+  # 路径贴合度：调大这个值，机器人会更倾向于走全局路径(红线)
+  path_distance_bias: 32.0
+  
+  # 目标指向度：调大这个值，机器人会更急着冲向终点
+  goal_distance_bias: 24.0
+  
+  # 避障权重：调大这个值，机器人会离障碍物更远
+  occdist_scale: 0.02
+  
+  forward_point_distance: 0.325 # 评分点前瞻距离
+  stop_time_buffer: 0.2         # 停车缓冲时间
+  scaling_speed: 0.25           # 开始缩放足迹的速度
+  max_scaling_factor: 0.2       # 最大缩放因子
+
+# ================= 防震荡 =================
+  oscillation_reset_dist: 0.05  # 震荡重置距离
+  
+# ================= 调试 =================
+  publish_traj_pc : true        # 在 Rviz 中显示规划的绿线
+  publish_cost_grid_pc: true
